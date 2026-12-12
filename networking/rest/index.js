@@ -41,13 +41,17 @@ app.get("/todos", (req, res) => {
 
 app.post("/todos", (req, res) => {
   const newTodo = req.body;
+  if (!newTodo?.title) {
+    res.status(400).json({ message: "Title must not be empty" });
+    return
+  }
   console.log(crypto.randomUUID());
   todos.push({
     id: crypto.randomUUID(),
     title: newTodo?.title || "",
     completed: newTodo?.completed || false,
   });
-  res.send({ message: "New todo added" });
+  res.status(201).send({ message: "New todo added" });
 });
 
 // Update
@@ -56,7 +60,7 @@ app.put("/todos/:id", (req, res) => {
   const id = req.params.id;
   const body = req.body;
   const todo = todos.find((todo) => todo.id === id);
-  if (!todo) return res.status(400).json({ message: "Todo not exists" });
+  if (!todo) return res.status(404).json({ message: "Todo not exists" });
   todo.title = body.title;
   todo.completed = body.completed;
   res.send(todo);
@@ -68,11 +72,13 @@ app.delete("/todos/:id", (req, res) => {
   const id = req.params.id;
   const todoIndex = todos.findIndex((todo) => todo.id === id);
   if (todoIndex < 0) {
-    return res.status(400).json({ message: "Todo not exists" });
+    return res.status(404).json({ message: "Todo not exists" });
   }
   todos.splice(todoIndex, 1);
-  res.send({ message: "Todo deleted" });
+  res.status(204).send();
 });
+
+
 
 app.listen(PORT, () => {
   console.log(`Server running in port ${PORT}`);
